@@ -1,0 +1,50 @@
+name: Release
+
+on:
+  workflow_dispatch:
+    inputs:
+      version:
+        description: 'Version to release (e.g. v1.2.3)'
+        required: true
+
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4.2.2
+
+      - name: Create and push tag
+        run: |
+          git tag ${{ inputs.version }}
+          git push origin ${{ inputs.version }}
+
+      - name: Package release zip
+        run: |
+          zipName="Install-macOS-${{ inputs.version }}.zip"
+          zip -r "$zipName" Install-macOS.cmd engine README.md app_image.jpg
+          echo "ZIP_NAME=$zipName" >> "$GITHUB_ENV"
+
+      - name: Create GitHub Release
+        uses: softprops/action-gh-release@v2.3.2
+        with:
+          tag_name: ${{ inputs.version }}
+          name: "Install macOS ${{ inputs.version }}"
+          body: |
+            ## Install macOS ${{ inputs.version }}
+
+            Nothing to compile - this is a plain script bundle. Windows/PowerShell and
+            Linux/WSL are run directly from source.
+
+            ### Installation
+            1. Download `Install-macOS-${{ inputs.version }}.zip`
+            2. Extract anywhere and double-click `Install-macOS.cmd` - the only
+               user-facing entry point.
+
+            ### Requirements
+            - Windows 10/11 x64 with WSL 2
+            - A CPU with nested virtualization support (Intel VT-x / AMD-V)
+          files: ${{ env.ZIP_NAME }}
