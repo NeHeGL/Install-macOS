@@ -372,3 +372,9 @@ or a PR.
 
 Running macOS on non-Apple hardware may violate Apple's license agreement. Use
 this project only where you are authorized to do so.
+
+## Support
+
+If you find this project useful, you can support my work on [Ko-fi](https://ko-fi.com/nehegl).
+
+[![Support me on Ko-fi](https://ko-fi.com/img/githubbutton_sm.svg)](https://ko-fi.com/nehegl)
