@@ -15,7 +15,7 @@ jobs:
 
     steps:
       - name: Checkout
-        uses: actions/checkout@v4.2.2
+        uses: actions/checkout@v7.0.1
 
       - name: Create and push tag
         run: |
@@ -29,7 +29,7 @@ jobs:
           echo "ZIP_NAME=$zipName" >> "$GITHUB_ENV"
 
       - name: Create GitHub Release
-        uses: softprops/action-gh-release@v2.3.2
+        uses: softprops/action-gh-release@v3.0.5
         with:
           tag_name: ${{ inputs.version }}
           name: "Install macOS ${{ inputs.version }}"
