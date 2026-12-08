@@ -6,6 +6,9 @@ on:
       version:
         description: 'Version to release (e.g. v1.2.3)'
         required: true
+      notes:
+        description: 'Release notes (optional; shown at the top of the release, above the install steps)'
+        required: false
 
 jobs:
   release:
@@ -28,23 +31,38 @@ jobs:
           zip -r "$zipName" Install-macOS.cmd engine README.md app_image.jpg
           echo "ZIP_NAME=$zipName" >> "$GITHUB_ENV"
 
+      - name: Write the release notes
+        env:
+          NOTES: ${{ inputs.notes }}
+          VERSION: ${{ inputs.version }}
+        run: |
+          {
+            echo "## Install macOS $VERSION"
+            echo
+            if [ -n "$(echo "$NOTES" | tr -d '[:space:]')" ]; then
+              printf '%s
+
+' "$NOTES"
+            fi
+            cat <<'EOF'
+          Nothing to compile - this is a plain script bundle. Windows/PowerShell and
+          Linux/WSL are run directly from source.
+
+          ### Installation
+          1. Download `Install-macOS-VERSION.zip`
+          2. Extract anywhere and double-click `Install-macOS.cmd` - the only
+             user-facing entry point.
+
+          ### Requirements
+          - Windows 10/11 x64 with WSL 2
+          - A CPU with nested virtualization support (Intel VT-x / AMD-V)
+          EOF
+          } | sed "s/Install-macOS-VERSION.zip/Install-macOS-$VERSION.zip/" > release-notes.md
+
       - name: Create GitHub Release
         uses: softprops/action-gh-release@v3.0.5
         with:
           tag_name: ${{ inputs.version }}
           name: "Install macOS ${{ inputs.version }}"
-          body: |
-            ## Install macOS ${{ inputs.version }}
-
-            Nothing to compile - this is a plain script bundle. Windows/PowerShell and
-            Linux/WSL are run directly from source.
-
-            ### Installation
-            1. Download `Install-macOS-${{ inputs.version }}.zip`
-            2. Extract anywhere and double-click `Install-macOS.cmd` - the only
-               user-facing entry point.
-
-            ### Requirements
-            - Windows 10/11 x64 with WSL 2
-            - A CPU with nested virtualization support (Intel VT-x / AMD-V)
+          body_path: release-notes.md
           files: ${{ env.ZIP_NAME }}
