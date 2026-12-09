@@ -40,9 +40,7 @@ jobs:
             echo "## Install macOS $VERSION"
             echo
             if [ -n "$(echo "$NOTES" | tr -d '[:space:]')" ]; then
-              printf '%s
-
-' "$NOTES"
+              printf '%s\n\n' "$NOTES"
             fi
             cat <<'EOF'
           Nothing to compile - this is a plain script bundle. Windows/PowerShell and
