@@ -29,6 +29,12 @@ you instead:
 Select a macOS release in the launcher and the primary button performs the
 next required step automatically - download, disk creation, install, or boot.
 
+## What's New
+
+### v2.0.0
+
+- Release notes can now be added when a release is made. No changes to the launcher itself.
+
 ## What the launcher handles
 
 - Verifies that WSL 2 and Ubuntu are available.
